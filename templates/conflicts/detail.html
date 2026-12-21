@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Conflict check | LFMS{% endblock %}
+{% block body %}
+<main class="mx-auto max-w-4xl p-4 sm:p-6 lg:p-8">
+    <a href="{% url 'conflicts:list' %}" class="text-sm font-medium text-navy hover:underline">Back to conflict checks</a>
+    <section class="mt-5 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-sm font-semibold uppercase tracking-wide text-gold">{{ conflict_check.get_status_display }}</p>
+        <h1 class="mt-1 font-serif text-3xl font-semibold text-navy">{{ conflict_check.subject_name }}</h1>
+        <p class="mt-2 text-sm text-slate-600">Submitted {{ conflict_check.created_at|date:"j M Y, H:i" }} by {{ conflict_check.created_by.get_full_name|default:conflict_check.created_by.username }}</p>
+        {% if conflict_check.client %}<p class="mt-2 text-sm">Client: {{ conflict_check.client.reference_code }} - {{ conflict_check.client.name }}</p>{% endif %}
+        {% if conflict_check.prospective_client %}<p class="mt-2 text-sm">Prospective client: {{ conflict_check.prospective_client.reference_code }} - {{ conflict_check.prospective_client.name }}</p>{% endif %}
+        <h2 class="mt-6 font-serif text-lg font-semibold text-navy">Potential matches</h2>
+        {% if conflict_check.potential_matches %}
+            <ul class="mt-2 list-inside list-disc space-y-1 text-sm text-slate-700">
+                {% for match in conflict_check.potential_matches %}
+                    <li>{{ match.reference_code }} - {{ match.name }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="mt-2 text-sm text-slate-600">No name matches were found in this firm's client records. Partner review is still required.</p>
+        {% endif %}
+        {% if conflict_check.reviewed_at %}
+            <div class="mt-6 border-t border-slate-200 pt-4 text-sm">
+                <p>Reviewed by {{ conflict_check.reviewed_by.get_full_name|default:conflict_check.reviewed_by.username }} on {{ conflict_check.reviewed_at|date:"j M Y, H:i" }}.</p>
+                {% if conflict_check.review_notes %}<p class="mt-2 whitespace-pre-line">{{ conflict_check.review_notes }}</p>{% endif %}
+            </div>
+        {% elif user.role == "SUPER_ADMIN" or user.role == "MANAGING_PARTNER" %}
+            <form method="post" action="{% url 'conflicts:review' conflict_check.pk %}" class="mt-6 space-y-4 border-t border-slate-200 pt-4">
+                {% csrf_token %}
+                {% for field in review_form %}
+                    <div>
+                        <label class="mb-1 block text-sm font-medium" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="rounded-md bg-navy px-4 py-2 text-sm font-medium text-white">Record partner decision</button>
+            </form>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}New conflict check | LFMS{% endblock %}
+{% block body %}
+<main class="mx-auto max-w-3xl p-4 sm:p-6 lg:p-8">
+    <section class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+        <h1 class="font-serif text-3xl font-semibold text-navy">New conflict check</h1>
+        <p class="mt-2 text-sm text-slate-600">Matches are advisory and require a Managing Partner's decision.</p>
+        <form method="post" class="mt-6 space-y-5" data-conflict-check-form data-options-url="{% url 'conflicts:options' %}">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
+                <div>
+                    <label class="mb-1 block text-sm font-medium" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<p class="mt-1 text-xs text-slate-500" {% if field.name == "client" or field.name == "prospective_client" %}data-choice-help="{{ field.name }}"{% endif %}>{{ field.help_text }}</p>{% endif %}
+                    {% for error in field.errors %}<p class="mt-1 text-sm text-red-700">{{ error }}</p>{% endfor %}
+                </div>
+            {% endfor %}
+            {% if user.role == "SUPER_ADMIN" %}
+                <p class="text-sm text-slate-600" data-choice-status aria-live="polite"></p>
+            {% endif %}
+            <button type="submit" class="rounded-md bg-navy px-4 py-2 text-sm font-medium text-white">Submit for review</button>
+        </form>
+    </section>
+</main>
+{% endblock %}
+{% block extra_scripts %}
+    {% if user.role == "SUPER_ADMIN" %}
+        <script src="{% static 'js/conflict-check.js' %}?v=1" defer></script>
+    {% endif %}
+{% endblock %}

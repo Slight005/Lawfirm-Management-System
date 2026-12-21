@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Conflict checks | LFMS{% endblock %}
+{% block body %}
+<main class="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
+    <div class="flex items-end justify-between gap-4">
+        <div>
+            <p class="text-sm font-semibold uppercase tracking-wide text-gold">Intake</p>
+            <h1 class="mt-1 font-serif text-3xl font-semibold text-navy">Conflict checks</h1>
+            <p class="mt-2 text-sm text-slate-600">Potential matches require Managing Partner review.</p>
+        </div>
+        <a href="{% url 'conflicts:create' %}" class="rounded-md bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">New check</a>
+    </div>
+    <div class="mt-6 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+        {% if conflict_checks %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+                    <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                        <tr>
+                            <th class="px-4 py-3">Subject</th>
+                            <th class="px-4 py-3">Potential matches</th>
+                            <th class="px-4 py-3">Status</th>
+                            <th class="px-4 py-3">Created</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for check in conflict_checks %}
+                            <tr>
+                                <td class="px-4 py-3 font-medium"><a class="text-navy hover:underline" href="{% url 'conflicts:detail' check.pk %}">{{ check.subject_name }}</a></td>
+                                <td class="px-4 py-3">{{ check.potential_matches|length }}</td>
+                                <td class="px-4 py-3">{{ check.get_status_display }}</td>
+                                <td class="px-4 py-3">{{ check.created_at|date:"j M Y" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if is_paginated %}
+                <div class="border-t border-slate-200 px-4 py-3 text-sm text-slate-600">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</div>
+            {% endif %}
+        {% else %}
+            <p class="px-4 py-10 text-center text-sm text-slate-600">No conflict checks have been recorded.</p>
+        {% endif %}
+    </div>
+</main>
+{% endblock %}

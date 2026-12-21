@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ item_label }} | Schedule | LFMS{% endblock %}
+{% block body %}
+<main class="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
+    <div class="flex items-end justify-between gap-4">
+        <div>
+            <p class="text-sm font-semibold uppercase tracking-wide text-gold">Schedule</p>
+            <h1 class="mt-1 font-serif text-3xl font-semibold text-navy">{{ item_label }}s</h1>
+            <p class="mt-2 text-sm text-slate-600">Records are limited to your firm and matter assignments.</p>
+        </div>
+        <a href="{% url 'scheduling:create' item_type=item_type %}" class="rounded-md bg-navy px-4 py-2 text-sm font-medium text-white">Add {{ item_label|lower }}</a>
+    </div>
+    <section class="mt-6 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+        {% if items %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+                    <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                        <tr><th class="px-4 py-3">Date & time</th><th class="px-4 py-3">Title</th><th class="px-4 py-3">Matter / location</th><th class="px-4 py-3">Assignee / status</th><th class="px-4 py-3">Action</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for item in items %}
+                            <tr>
+                                <td class="whitespace-nowrap px-4 py-3">{{ item.scheduled_for|date:"j M Y, H:i" }}</td>
+                                <td class="px-4 py-3 font-medium text-navy">{{ item.title }}{% if item.notes %}<p class="mt-1 max-w-md whitespace-pre-line text-xs font-normal text-slate-500"><span class="font-medium">Details:</span> {{ item.notes }}</p>{% endif %}</td>
+                                <td class="px-4 py-3">
+                                    {% if item.matter %}<p><a class="text-navy underline" href="{% url 'matters:detail' item.matter.pk %}">{{ item.matter.reference_code }}</a></p>{% endif %}
+                                    {% if item.location %}<p class="mt-1 text-xs text-slate-600"><span class="font-medium">Location:</span> {{ item.location }}</p>{% endif %}
+                                    {% if not item.matter and not item.location %}-{% endif %}
+                                </td>
+                                <td class="px-4 py-3">
+                                    {% if item.assigned_to %}<p><span class="font-medium">Assignee:</span> {{ item.assigned_to.get_full_name|default:item.assigned_to.username }}</p>
+                                    {% elif item.item_type == "APPOINTMENT" %}<p><span class="font-medium">Organizer:</span> {{ item.created_by.get_full_name|default:item.created_by.username }}</p>{% endif %}
+                                    <p class="mt-1 text-xs text-slate-600">Status: {{ item.get_status_display }}</p>
+                                </td>
+                                <td class="px-4 py-3">
+                                    {% if item_type == "HEARING" and can_manage_hearings %}
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            {% if item.status == "SCHEDULED" %}
+                                                <a href="{% url 'scheduling:hearing-update' item.pk %}" class="rounded border border-slate-300 px-2.5 py-1 text-xs font-medium text-navy hover:bg-slate-50">Edit</a>
+                                                <form method="post" action="{% url 'scheduling:complete' item.pk %}">{% csrf_token %}<button class="rounded border border-green-700 px-2.5 py-1 text-xs font-medium text-green-800 hover:bg-green-50">Complete</button></form>
+                                                <form method="post" action="{% url 'scheduling:hearing-cancel' item.pk %}">{% csrf_token %}<button class="rounded border border-amber-600 px-2.5 py-1 text-xs font-medium text-amber-800 hover:bg-amber-50">Cancel</button></form>
+                                            {% endif %}
+                                            <a href="{% url 'scheduling:hearing-delete' item.pk %}" class="rounded border border-red-700 px-2.5 py-1 text-xs font-medium text-red-800 hover:bg-red-50">Delete</a>
+                                        </div>
+                                    {% elif item.status == "SCHEDULED" and item.item_type == "TASK" and item.assigned_to_id == user.id or item.status == "SCHEDULED" and user.role == "MANAGING_PARTNER" or item.status == "SCHEDULED" and user.role == "SUPER_ADMIN" %}
+                                        <form method="post" action="{% url 'scheduling:complete' item.pk %}">{% csrf_token %}<button class="text-sm font-medium text-navy underline">Complete</button></form>
+                                    {% else %}-{% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="px-4 py-10 text-center text-sm text-slate-600">No {{ item_label|lower }}s are recorded.</p>
+        {% endif %}
+        {% if is_paginated %}<div class="border-t border-slate-200 px-4 py-3 text-sm text-slate-600">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</div>{% endif %}
+    </section>
+</main>
+{% endblock %}

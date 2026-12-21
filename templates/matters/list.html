@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Matters | LFMS{% endblock %}
+{% block body %}
+<main class="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
+    <div class="flex items-end justify-between gap-4">
+        <div>
+            <p class="text-sm font-semibold uppercase tracking-wide text-gold">Practice</p>
+            <h1 class="mt-1 font-serif text-3xl font-semibold text-navy">Matters</h1>
+            <p class="mt-2 text-sm text-slate-600">Only matters in your firm and assignment scope are shown.</p>
+        </div>
+        {% if user.role == "SUPER_ADMIN" or user.role == "MANAGING_PARTNER" %}
+            <a href="{% url 'matters:create' %}" class="rounded-md bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">New assessment</a>
+        {% endif %}
+    </div>
+    <div class="mt-6 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+        {% if matters %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+                    <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                        <tr><th class="px-4 py-3">Reference</th><th class="px-4 py-3">Matter</th><th class="px-4 py-3">Client</th><th class="px-4 py-3">Status</th></tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for matter in matters %}
+                            <tr>
+                                <td class="px-4 py-3"><a class="font-medium text-navy hover:underline" href="{% url 'matters:detail' matter.pk %}">{{ matter.reference_code }}</a></td>
+                                <td class="px-4 py-3">{{ matter.title }}</td>
+                                <td class="px-4 py-3">{{ matter.client.name }}</td>
+                                <td class="px-4 py-3">{{ matter.get_status_display }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if is_paginated %}<div class="border-t border-slate-200 px-4 py-3 text-sm text-slate-600">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</div>{% endif %}
+        {% else %}
+            <p class="px-4 py-10 text-center text-sm text-slate-600">No matters are available in your assignment scope.</p>
+        {% endif %}
+    </div>
+</main>
+{% endblock %}

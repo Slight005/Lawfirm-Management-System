@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Expenses | Billing | LFMS{% endblock %}
+{% block body %}
+<main class="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8"><div class="flex items-end justify-between"><div><p class="text-sm font-semibold uppercase tracking-wide text-gold">Finance</p><h1 class="mt-1 font-serif text-3xl font-semibold text-navy">Expenses</h1></div><a href="{% url 'billing:expense-create' %}" class="rounded-md bg-navy px-4 py-2 text-sm font-medium text-white">Record expense</a></div>
+    <section class="mt-6 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">{% if expenses %}<div class="overflow-x-auto"><table class="min-w-full divide-y divide-slate-200 text-left text-sm"><thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th class="px-4 py-3">Date</th><th class="px-4 py-3">Description</th><th class="px-4 py-3">Matter</th><th class="px-4 py-3">Amount</th></tr></thead><tbody class="divide-y divide-slate-100">{% for expense in expenses %}<tr><td class="px-4 py-3">{{ expense.incurred_on|date:"j M Y" }}</td><td class="px-4 py-3">{{ expense.description }}</td><td class="px-4 py-3">{{ expense.matter.reference_code|default:"-" }}</td><td class="px-4 py-3">KES {{ expense.amount|floatformat:2 }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="px-4 py-10 text-center text-sm text-slate-600">No expenses recorded.</p>{% endif %}</section>
+</main>
+{% endblock %}

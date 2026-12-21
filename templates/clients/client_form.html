@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Edit client{% else %}Add client{% endif %} | LFMS{% endblock %}
+{% block body %}
+<main class="mx-auto max-w-3xl p-4 sm:p-6 lg:p-8">
+    <a href="{% if object %}{% url 'clients:client-detail' object.pk %}{% else %}{% url 'clients:client-list' %}{% endif %}" class="text-sm font-medium text-navy hover:underline">Back to clients</a>
+    <section class="mt-5 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+        <h1 class="font-serif text-3xl font-semibold text-navy">{% if object %}Edit client{% else %}Add client{% endif %}</h1>
+        <p class="mt-2 text-sm text-slate-600">Fields marked as required must be completed.</p>
+
+        {% if form.duplicate_warnings %}
+            <div class="mt-5 rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" role="status">
+                <p class="font-semibold">Possible duplicate records</p>
+                <ul class="mt-2 list-inside list-disc">
+                    {% for warning in form.duplicate_warnings %}<li>{{ warning }}</li>{% endfor %}
+                </ul>
+                <p class="mt-2">You can continue after reviewing these warnings.</p>
+            </div>
+        {% endif %}
+
+        <form method="post" class="mt-6 space-y-5">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
+                <div>
+                    <label for="{{ field.id_for_label }}" class="mb-1 block text-sm font-medium text-slate-800">
+                        {{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}
+                    </label>
+                    {{ field }}
+                    {% if field.help_text %}<p class="mt-1 text-xs text-slate-500">{{ field.help_text }}</p>{% endif %}
+                    {% for error in field.errors %}<p class="mt-1 text-sm text-red-700">{{ error }}</p>{% endfor %}
+                </div>
+            {% endfor %}
+            <div class="flex gap-3 border-t border-slate-200 pt-5">
+                <button type="submit" class="rounded-md bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">Save client</button>
+                <a href="{% if object %}{% url 'clients:client-detail' object.pk %}{% else %}{% url 'clients:client-list' %}{% endif %}" class="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</a>
+            </div>
+        </form>
+    </section>
+</main>
+{% endblock %}

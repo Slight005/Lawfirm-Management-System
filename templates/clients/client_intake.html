@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% block title %}Client intake | LFMS{% endblock %}
+{% block body %}
+<main class="mx-auto max-w-5xl p-4 sm:p-6 lg:p-8">
+    <a href="{% url 'clients:client-list' %}" class="text-sm font-medium text-navy hover:underline">Back to clients</a>
+    <h1 class="mt-3 font-serif text-3xl font-semibold text-navy">Client intake</h1>
+    <p class="mt-2 text-sm text-slate-600">Create the client, first matter and document checklist in one step.</p>
+    <form method="post" enctype="multipart/form-data" class="mt-6 space-y-6 rounded-lg border border-slate-200 bg-white p-5">
+        {% csrf_token %}
+        <section>
+            <h2 class="font-serif text-xl font-semibold text-navy">Personal details</h2>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                <label class="text-sm font-medium text-slate-700">Name<input name="name" required value="{{ posted.name|default:'' }}" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"></label>
+                <label class="text-sm font-medium text-slate-700">Phone
+                    <input id="intake-phone" type="tel" inputmode="numeric" name="phone" value="{{ posted.phone|default:'' }}" pattern="[0-9]{10}" minlength="10" maxlength="10" required title="Enter exactly 10 digits." aria-describedby="intake-phone-feedback" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
+                    <p id="intake-phone-feedback" class="mt-1 text-xs text-slate-500" aria-live="polite">Required. Enter exactly 10 digits.</p>
+                </label>
+                <label class="text-sm font-medium text-slate-700">Email
+                    <input id="intake-email" type="email" name="email" autocomplete="email" value="{{ posted.email|default:'' }}" required aria-describedby="intake-email-help intake-email-format-error intake-email-error" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
+                    <p id="intake-email-help" class="mt-1 text-xs text-slate-500">Required. Enter a valid address, such as name@example.com.</p>
+                    <p id="intake-email-format-error" class="mt-1 hidden text-sm font-medium text-red-700" role="status" aria-live="polite"></p>
+                    <p id="intake-email-error" class="mt-1 hidden text-sm font-medium text-red-700" role="alert"></p>
+                </label>
+                <label class="text-sm font-medium text-slate-700">Occupation<input name="occupation" value="{{ posted.occupation|default:'' }}" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"></label>
+                <label class="text-sm font-medium text-slate-700">Marital status
+                    <select name="marital_status" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
+                        <option value="">Select marital status</option>
+                        <option value="Married" {% if posted.marital_status == "Married" %}selected{% endif %}>Married</option>
+                        <option value="Single" {% if posted.marital_status == "Single" %}selected{% endif %}>Single</option>
+                        <option value="Other" {% if posted.marital_status == "Other" %}selected{% endif %}>Other</option>
+                    </select>
+                </label>
+                <label class="text-sm font-medium text-slate-700">Physical address<textarea name="physical_address" rows="2" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">{{ posted.physical_address|default:'' }}</textarea></label>
+                <label class="text-sm font-medium text-slate-700">Postal address<textarea name="postal_address" rows="2" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">{{ posted.postal_address|default:'' }}</textarea></label>
+            </div>
+        </section>
+        <section>
+            <h2 class="font-serif text-xl font-semibold text-navy">Matter intake</h2>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                <label class="text-sm font-medium text-slate-700">File category
+                    <select id="category" name="category" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
+                        {% for value, label in categories %}
+                            <option value="{{ value }}" {% if category == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label class="text-sm font-medium text-slate-700 sm:col-span-2">Case description<textarea name="case_description" rows="4" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">{{ posted.case_description|default:'' }}</textarea></label>
+                <label class="text-sm font-medium text-slate-700">Other parties involved<textarea name="other_parties" rows="3" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">{{ posted.other_parties|default:'' }}</textarea></label>
+                <label class="text-sm font-medium text-slate-700">Desired outcome<textarea name="desired_outcome" rows="3" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">{{ posted.desired_outcome|default:'' }}</textarea></label>
+                <label class="text-sm font-medium text-slate-700 sm:col-span-2">Previous lawyers or ongoing court cases<textarea name="previous_lawyers_or_cases" rows="3" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">{{ posted.previous_lawyers_or_cases|default:'' }}</textarea></label>
+            </div>
+        </section>
+        <section>
+            <h2 class="font-serif text-xl font-semibold text-navy">Document checklist</h2>
+            <p class="mt-1 text-sm text-slate-600">General items appear first. Files are optional.</p>
+            <div id="intake-checklist" class="mt-4 divide-y divide-slate-100">
+                {% for item in checklist_items %}
+                    <label class="block py-3 text-sm font-medium text-slate-700">
+                        {{ item.name }}
+                        <input type="file" name="checklist_{{ item.pk }}" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="mt-2 block w-full text-sm">
+                    </label>
+                {% endfor %}
+            </div>
+            <div class="mt-4">
+                <label class="text-sm font-medium text-slate-700">Custom checklist item</label>
+                <input type="text" name="custom_items" value="{{ posted.custom_items|default:'' }}" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
+            </div>
+        </section>
+        <label class="flex gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-slate-700">
+            <input type="checkbox" name="consent_confirmed" required {% if posted.consent_confirmed %}checked{% endif %} class="mt-1">
+            <span>I confirm that the client was given this data-protection notice and consented to collection and processing of their personal and case information under the Kenya Data Protection Act.</span>
+        </label>
+        <button type="submit" class="rounded-md bg-navy px-5 py-2 text-sm font-medium text-white">Save intake</button>
+    </form>
+</main>
+<script>
+const categorySelect = document.getElementById("category");
+const checklist = document.getElementById("intake-checklist");
+const phoneInput = document.getElementById("intake-phone");
+const phoneFeedback = document.getElementById("intake-phone-feedback");
+const emailInput = document.getElementById("intake-email");
+const emailFormatError = document.getElementById("intake-email-format-error");
+const emailError = document.getElementById("intake-email-error");
+const intakeForm = emailInput.closest("form");
+const submitButton = intakeForm.querySelector('button[type="submit"]');
+let phoneTouched = Boolean(phoneInput.value.trim());
+let emailTouched = Boolean(emailInput.value.trim());
+let emailCheckTimer;
+
+function updatePhoneFeedback() {
+    const phone = phoneInput.value.trim();
+    const digitCount = (phone.match(/[0-9]/g) || []).length;
+    let validationMessage = "";
+
+    if (!phone && phoneTouched) {
+        validationMessage = "Enter exactly 10 digits.";
+    } else if (phone && !/^[0-9]*$/.test(phone)) {
+        validationMessage = "Use digits only.";
+    } else if (phone && digitCount !== 10) {
+        validationMessage = "Enter exactly 10 digits.";
+    }
+
+    phoneInput.setCustomValidity(validationMessage);
+    if (validationMessage) {
+        phoneInput.setAttribute("aria-invalid", "true");
+        phoneFeedback.textContent = `${digitCount}/10 digits — ${validationMessage}`;
+    } else {
+        phoneInput.removeAttribute("aria-invalid");
+        phoneFeedback.textContent = phone
+            ? `${digitCount}/10 digits — looks valid.`
+            : "Required. Enter exactly 10 digits.";
+    }
+    phoneFeedback.classList.toggle("text-red-700", Boolean(validationMessage));
+    phoneFeedback.classList.toggle("text-slate-500", !validationMessage);
+    return !validationMessage;
+}
+
+function updateEmailFormat() {
+    const email = emailInput.value.trim();
+    const invalid = (!email && emailTouched) || Boolean(email && emailInput.validity.typeMismatch);
+    const message = email
+        ? "Enter a valid email address, such as name@example.com."
+        : "Email address is required.";
+
+    emailInput.setCustomValidity(invalid ? message : "");
+    emailFormatError.textContent = invalid ? message : "";
+    emailFormatError.classList.toggle("hidden", !invalid);
+    if (invalid) {
+        emailInput.setAttribute("aria-invalid", "true");
+        emailInput.classList.add("border-red-700");
+    } else if (emailError.classList.contains("hidden")) {
+        emailInput.removeAttribute("aria-invalid");
+        emailInput.classList.remove("border-red-700");
+    }
+    return !invalid;
+}
+
+async function checkEmailAvailability() {
+    const email = emailInput.value.trim();
+    emailError.classList.add("hidden");
+    emailError.textContent = "";
+    emailInput.removeAttribute("aria-invalid");
+    emailInput.classList.remove("border-red-700");
+    submitButton.disabled = false;
+    const emailFormatIsValid = updateEmailFormat();
+    if (!email || !emailFormatIsValid) return;
+
+    const url = new URL("{% url 'clients:client-intake-email-available' %}", window.location.origin);
+    url.searchParams.set("email", email);
+    try {
+        const response = await fetch(url, {
+            headers: {"X-Requested-With": "XMLHttpRequest"},
+        });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (emailInput.value.trim() !== email) return;
+        if (!data.available) {
+            emailError.textContent = data.message;
+            emailError.classList.remove("hidden");
+            emailInput.setAttribute("aria-invalid", "true");
+            emailInput.classList.add("border-red-700");
+            submitButton.disabled = true;
+        } else {
+            if (emailFormatError.classList.contains("hidden")) {
+                emailInput.removeAttribute("aria-invalid");
+            }
+        }
+    } catch (error) {
+        // Server validation remains as the final fallback.
+    }
+}
+
+phoneInput.addEventListener("input", function () {
+    phoneTouched = true;
+    updatePhoneFeedback();
+});
+phoneInput.addEventListener("blur", function () {
+    phoneTouched = true;
+    updatePhoneFeedback();
+});
+phoneInput.addEventListener("invalid", function () {
+    phoneTouched = true;
+    updatePhoneFeedback();
+});
+updatePhoneFeedback();
+
+emailInput.addEventListener("input", function () {
+    emailTouched = true;
+    clearTimeout(emailCheckTimer);
+    emailError.classList.add("hidden");
+    emailError.textContent = "";
+    emailInput.removeAttribute("aria-invalid");
+    emailInput.classList.remove("border-red-700");
+    submitButton.disabled = false;
+    updateEmailFormat();
+    emailCheckTimer = setTimeout(checkEmailAvailability, 350);
+});
+emailInput.addEventListener("blur", function () {
+    emailTouched = true;
+    checkEmailAvailability();
+});
+emailInput.addEventListener("invalid", function () {
+    emailTouched = true;
+    updateEmailFormat();
+});
+updateEmailFormat();
+intakeForm.addEventListener("submit", function (event) {
+    updatePhoneFeedback();
+    updateEmailFormat();
+    if (emailInput.getAttribute("aria-invalid") === "true") {
+        event.preventDefault();
+        emailInput.focus();
+    }
+});
+if (emailInput.value.trim()) {
+    checkEmailAvailability();
+}
+
+categorySelect.addEventListener("change", async function () {
+    const url = new URL("{% url 'clients:client-intake-checklist' %}", window.location.origin);
+    url.searchParams.set("category", this.value);
+
+    try {
+        const response = await fetch(url, {
+            headers: {"X-Requested-With": "XMLHttpRequest"},
+        });
+        if (!response.ok) throw new Error("Checklist could not be loaded.");
+        const data = await response.json();
+
+        checklist.replaceChildren();
+        data.items.forEach(function (item) {
+            const label = document.createElement("label");
+            label.className = "block py-3 text-sm font-medium text-slate-700";
+            label.appendChild(document.createTextNode(item.name));
+
+            const input = document.createElement("input");
+            input.type = "file";
+            input.name = "checklist_" + item.id;
+            input.accept = ".pdf,.jpg,.jpeg,.png,.doc,.docx";
+            input.className = "mt-2 block w-full text-sm";
+
+            label.appendChild(input);
+            checklist.appendChild(label);
+        });
+    } catch (error) {
+        checklist.insertAdjacentHTML(
+            "beforeend",
+            '<p class="py-3 text-sm text-red-700">The checklist could not be updated. Please choose the category again.</p>'
+        );
+    }
+});
+</script>
+{% endblock %}

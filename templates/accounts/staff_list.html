@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Staff directory | LFMS{% endblock %}
+{% block body %}
+<main class="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <p class="text-sm font-semibold uppercase tracking-wide text-gold">People</p>
+            <h1 class="mt-1 font-serif text-3xl font-semibold text-navy">Staff profiles</h1>
+            <p class="mt-2 text-sm text-slate-600">Create and manage staff accounts available within your access scope.</p>
+        </div>
+        <div class="flex flex-col gap-3 sm:flex-row">
+            <form method="get" action="{% url 'staff-list' %}" class="flex w-full gap-2 sm:max-w-md">
+                <label class="sr-only" for="staff-search">Search staff</label>
+                <input id="staff-search" type="search" name="q" value="{{ search_query }}" placeholder="Search name, username or email" class="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm">
+                <button type="submit" class="rounded-md bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-gold">Search</button>
+            </form>
+            <a href="{% url 'staff-create' %}" class="inline-flex items-center justify-center rounded-md bg-gold px-4 py-2 text-sm font-semibold text-navy hover:bg-[#c09a46] focus-visible:outline-2 focus-visible:outline-gold">Add staff member</a>
+        </div>
+    </div>
+
+    {% if staff_setup_url %}
+        <section class="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-5" aria-labelledby="setup-link-title">
+            <h2 id="setup-link-title" class="font-semibold text-emerald-950">Account created — share the password setup link</h2>
+            <p class="mt-2 text-sm leading-6 text-emerald-900">This one-time link expires after three days. Email it using the button below, or copy it to share through a trusted channel; anyone with the link can set this account's password.</p>
+            <a href="{{ staff_setup_url }}" class="mt-3 block break-all rounded border border-emerald-200 bg-white p-3 text-sm text-navy underline">{{ staff_setup_url }}</a>
+            {% if staff_setup_staff %}
+                {% if staff_setup_staff.email %}
+                    <form method="post" action="{% url 'staff-password-setup-email' pk=staff_setup_staff.pk %}" class="mt-4">
+                        {% csrf_token %}
+                        <button type="submit" class="rounded-md bg-navy px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-gold">
+                            Send link to {{ staff_setup_staff.email }}
+                        </button>
+                    </form>
+                {% else %}
+                    <p class="mt-3 text-sm text-amber-900">This staff profile has no email address to send the link to.</p>
+                {% endif %}
+            {% endif %}
+        </section>
+    {% endif %}
+
+    <div class="mt-6 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+        {% if staff_members %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+                    <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                        <tr>
+                            <th scope="col" class="px-4 py-3 font-semibold">Name</th>
+                            <th scope="col" class="px-4 py-3 font-semibold">Username</th>
+                            <th scope="col" class="px-4 py-3 font-semibold">Email</th>
+                            <th scope="col" class="px-4 py-3 font-semibold">Role</th>
+                            <th scope="col" class="px-4 py-3 font-semibold">Firm</th>
+                            <th scope="col" class="px-4 py-3 font-semibold">Status</th>
+                            <th scope="col" class="px-4 py-3 font-semibold">Account access</th>
+                            <th scope="col" class="px-4 py-3 font-semibold">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for staff in staff_members %}
+                            <tr class="hover:bg-slate-50">
+                                <td class="whitespace-nowrap px-4 py-3 font-medium text-slate-900">{{ staff.get_full_name|default:staff.username }}</td>
+                                <td class="whitespace-nowrap px-4 py-3 text-slate-600">{{ staff.username }}</td>
+                                <td class="whitespace-nowrap px-4 py-3 text-slate-600">{{ staff.email|default:"-" }}</td>
+                                <td class="whitespace-nowrap px-4 py-3 text-slate-600">{{ staff.get_role_display }}</td>
+                                <td class="whitespace-nowrap px-4 py-3 text-slate-600">{{ staff.firm.name|default:"-" }}</td>
+                                <td class="whitespace-nowrap px-4 py-3">
+                                    {% if staff.is_active %}<span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800">Active</span>
+                                    {% else %}<span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">Inactive</span>{% endif %}
+                                </td>
+                                <td class="whitespace-nowrap px-4 py-3">
+                                    <div class="flex flex-col items-start gap-2">
+                                        <form method="post" action="{% url 'staff-password-setup-link' pk=staff.pk %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="text-sm font-medium text-navy underline decoration-slate-300 underline-offset-2 hover:text-gold">Generate setup/reset link</button>
+                                        </form>
+                                        {% if staff.firm_id and staff.role != "SUPER_ADMIN" %}
+                                            {% if staff.email %}
+                                                <form method="post" action="{% url 'staff-password-setup-email' pk=staff.pk %}">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="text-sm font-medium text-navy underline decoration-slate-300 underline-offset-2 hover:text-gold">Email setup/reset link</button>
+                                                </form>
+                                            {% else %}
+                                                <span class="text-xs text-slate-500">No email on file</span>
+                                            {% endif %}
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td class="whitespace-nowrap px-4 py-3">
+                                    {% if can_manage_profiles and staff.firm_id and staff.role != "SUPER_ADMIN" and staff.pk != user.pk %}
+                                        <div class="flex items-center gap-3">
+                                            <a href="{% url 'staff-edit' pk=staff.pk %}" class="font-medium text-navy underline decoration-slate-300 underline-offset-2 hover:text-gold">Edit</a>
+                                            {% if staff.is_active %}<a href="{% url 'staff-delete' pk=staff.pk %}" class="font-medium text-red-700 underline decoration-red-200 underline-offset-2 hover:text-red-900">Deactivate</a>{% endif %}
+                                        </div>
+                                    {% else %}
+                                        <span class="text-slate-400">—</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if is_paginated %}
+                <nav class="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-sm" aria-label="Staff pages">
+                    <span class="text-slate-600">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                    <div class="flex gap-2">
+                        {% if page_obj.has_previous %}
+                            <a class="rounded border border-slate-300 px-3 py-1.5 text-navy hover:bg-slate-50" href="?{% if search_query %}q={{ search_query|urlencode }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+                        {% endif %}
+                        {% if page_obj.has_next %}
+                            <a class="rounded border border-slate-300 px-3 py-1.5 text-navy hover:bg-slate-50" href="?{% if search_query %}q={{ search_query|urlencode }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+                        {% endif %}
+                    </div>
+                </nav>
+            {% endif %}
+        {% else %}
+            <p class="px-4 py-10 text-center text-sm text-slate-600">No staff accounts match this search.</p>
+        {% endif %}
+    </div>
+</main>
+{% endblock %}

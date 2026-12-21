@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ client.name }} | Client billing | LFMS{% endblock %}
+{% block body %}
+<main class="mx-auto max-w-4xl p-4 sm:p-6 lg:p-8">
+    <a href="{% url 'clients:client-list' %}" class="text-sm font-medium text-navy hover:underline">Back to client billing</a>
+    <div class="mt-5 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-sm font-semibold uppercase tracking-wide text-gold">Billing contact</p>
+        <h1 class="mt-1 font-serif text-3xl font-semibold text-navy">{{ client.name }}</h1>
+        <p class="mt-2 text-sm text-slate-600">{{ client.reference_code }} - {{ client.get_client_type_display }}</p>
+        <dl class="mt-6 grid gap-4 sm:grid-cols-2">
+            <div>
+                <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Billing address</dt>
+                <dd class="mt-1 whitespace-pre-line text-sm text-slate-800">{{ client.address|default:"Not provided" }}</dd>
+            </div>
+            <div>
+                <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Phone</dt>
+                <dd class="mt-1 text-sm text-slate-800">{{ client.phone|default:"Not provided" }}</dd>
+            </div>
+            <div>
+                <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Email</dt>
+                <dd class="mt-1 text-sm text-slate-800">{{ client.email|default:"Not provided" }}</dd>
+            </div>
+        </dl>
+    </div>
+</main>
+{% endblock %}

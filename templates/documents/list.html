@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Documents | LFMS{% endblock %}
+{% block body %}
+<main class="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
+    <div class="flex items-end justify-between gap-4">
+        <div>
+            <p class="text-sm font-semibold uppercase tracking-wide text-gold">Personal workspace</p>
+            <h1 class="mt-1 font-serif text-3xl font-semibold text-navy">My documents</h1>
+            <p class="mt-2 text-sm text-slate-600">Private documents stored for your account only.</p>
+        </div>
+        <a href="{% url 'documents:create' %}" class="rounded-md bg-navy px-4 py-2 text-sm font-medium text-white">Upload document</a>
+    </div>
+    <section class="mt-6 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+        {% if personal_documents %}
+            <div class="divide-y divide-slate-100">
+                {% for document in personal_documents %}
+                    <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-4">
+                        <p class="font-medium text-navy">{{ document.title }}</p>
+                        <div class="flex gap-3">
+                            <form method="post" action="{% url 'documents:personal-rename' document.pk %}" class="flex gap-2">
+                                {% csrf_token %}
+                                <input name="title" value="{{ document.title }}" aria-label="Document title" class="rounded-md border border-slate-300 px-2 py-1 text-sm">
+                                <button type="submit" class="text-sm font-medium text-navy underline">Rename</button>
+                            </form>
+                            <form method="post" action="{% url 'documents:personal-delete' document.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="text-sm font-medium text-red-700 underline">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            {% if is_paginated %}<div class="border-t border-slate-200 px-4 py-3 text-sm text-slate-600">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</div>{% endif %}
+        {% else %}
+            <p class="px-4 py-10 text-center text-sm text-slate-600">No personal documents.</p>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Reports | LFMS{% endblock %}
+{% block body %}
+<main class="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
+    <p class="text-sm font-semibold uppercase tracking-wide text-gold">Analytics</p>
+    <h1 class="mt-1 font-serif text-3xl font-semibold text-navy">Reports</h1>
+    <p class="mt-2 text-sm text-slate-600">All figures below are calculated from records visible to your role and firm.</p>
+    {% if can_view_matters %}
+        <section class="mt-6 grid gap-4 sm:grid-cols-2">
+            <article class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">Matters in scope</p><p class="mt-2 font-serif text-3xl font-semibold text-navy">{{ matter_total }}</p></article>
+            <article class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm"><p class="text-sm text-slate-500">Upcoming hearings and court deadlines</p><p class="mt-2 font-serif text-3xl font-semibold text-navy">{{ upcoming_court_events }}</p></article>
+        </section>
+        <section class="mt-6 rounded-lg border border-slate-200 bg-white p-5 shadow-sm"><h2 class="font-serif text-xl font-semibold text-navy">Matters by status</h2><div class="mt-4 max-w-xl"><canvas id="matter-status-chart" aria-label="Matters by status" role="img"></canvas></div></section>
+    {% endif %}
+    {% if can_view_finance %}
+        <section class="mt-6 grid gap-4 lg:grid-cols-2">
+            <article class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm"><h2 class="font-serif text-xl font-semibold text-navy">Invoices by status</h2><p class="mt-1 text-sm text-slate-500">{{ invoice_total }} invoice{{ invoice_total|pluralize }} in scope</p><div class="mt-4 max-w-xl"><canvas id="invoice-status-chart" aria-label="Invoices by status" role="img"></canvas></div></article>
+            <article class="rounded-lg border border-slate-200 bg-white p-5 shadow-sm"><h2 class="font-serif text-xl font-semibold text-navy">Financial totals</h2>{% if financial_totals %}<div class="mt-3 overflow-x-auto"><table class="min-w-full text-left text-sm"><thead class="text-xs uppercase tracking-wide text-slate-500"><tr><th class="py-2 pr-3">Firm / currency</th><th class="py-2 pr-3">Invoiced</th><th class="py-2 pr-3">Paid</th><th class="py-2">Outstanding</th></tr></thead><tbody class="divide-y divide-slate-100">{% for total in financial_totals %}<tr><td class="py-2 pr-3">{{ total.firm }} · {{ total.currency }}</td><td class="py-2 pr-3">{{ total.invoiced|floatformat:2 }}</td><td class="py-2 pr-3">{{ total.paid|floatformat:2 }}</td><td class="py-2">{{ total.outstanding|floatformat:2 }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="mt-3 text-sm text-slate-600">No invoices are in scope.</p>{% endif %}</article>
+        </section>
+    {% endif %}
+</main>
+{{ matter_labels|json_script:"matter-labels-data" }}
+{{ matter_values|json_script:"matter-values-data" }}
+{{ invoice_labels|json_script:"invoice-labels-data" }}
+{{ invoice_values|json_script:"invoice-values-data" }}
+{% if can_view_matters or can_view_finance %}
+    <script src="{% static 'js/vendor/chart.umd.js' %}" defer></script>
+    <script src="{% static 'js/reports.js' %}" defer></script>
+{% endif %}
+{% endblock %}

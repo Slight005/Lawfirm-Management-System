@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}LFMS | Law firm management system{% endblock %}
+{% block meta_description %}Bring clients, matters, court dates, documents and billing together in one secure workspace built for law firms.{% endblock %}
+{% block body_class %}landing-page{% endblock %}
+
+{% block extra_head %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="preload" as="image" href="{% static 'images/hero-bg.webp' %}" fetchpriority="high">
+    <link rel="stylesheet" href="{% static 'css/landing.css' %}?v=landing-9">
+{% endblock %}
+
+{% block body %}
+<div class="landing-stage">
+    <img class="hero-background" src="{% static 'images/hero-bg.webp' %}" data-fallback="{% static 'images/hero-bg.jpg' %}" alt="" aria-hidden="true" fetchpriority="high">
+
+    <header class="landing-header">
+        <div class="header-content">
+            <a class="brand-lockup" href="{% url 'dashboard' %}" aria-label="LFMS home">
+                <span class="brand-mark" aria-hidden="true">L</span>
+                <span class="brand-copy">
+                    <span class="brand-name">LFMS</span>
+                    <span class="brand-subtitle">Law firm management</span>
+                </span>
+            </a>
+            {% if user.is_authenticated %}
+                <a class="header-button" href="{% url 'dashboard' %}">Go to dashboard <span aria-hidden="true">↗</span></a>
+            {% else %}
+                <a class="header-button" href="{% url 'login' %}">Sign in <span aria-hidden="true">↗</span></a>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="hero-main">
+        <div class="hero-layout">
+            <section class="hero-copy" aria-labelledby="hero-title">
+                <p class="hero-eyebrow">Law firm management system</p>
+                <h1 id="hero-title">
+                    <span class="headline-line">Run your practice with</span>
+                    <span class="headline-line headline-line-accent"><span>clarity</span> and control.</span>
+                </h1>
+                <p class="hero-description">Bring clients, matters, court dates, documents and billing together in one secure workspace built for law firms.</p>
+                {% if user.is_authenticated %}
+                    <a class="hero-cta" href="{% url 'dashboard' %}">
+                        <span>Go to dashboard</span>
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </a>
+                {% else %}
+                    <a class="hero-cta" href="{% url 'login' %}">
+                        <span>Sign in to your workspace</span>
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </a>
+                {% endif %}
+
+                <ul class="capability-chips" aria-label="Workspace features">
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8" r="3.25"/><path d="M3.5 20v-1.25a5.5 5.5 0 0 1 11 0V20m2-11h4m-2-2v4"/></svg>
+                        <span>Clients</span>
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 6.5h6l2 2h7v10h-15zM4.5 6.5V5h6l2 1.5M8 12.5h8m-8 3h5"/></svg>
+                        <span>Matters</span>
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-12 4h3m-3 3h6"/></svg>
+                        <span>Calendar</span>
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 9h8m-8 4h4m-4 3h6M8 3v4m8-4v4"/></svg>
+                        <span>Billing</span>
+                    </li>
+                </ul>
+            </section>
+
+            <aside class="preview-card" aria-label="Illustrative workspace preview">
+                <div class="preview-glass">
+                    <div class="preview-card-header">
+                        <div class="preview-heading">
+                            <span class="preview-mark" aria-hidden="true">L</span>
+                            <span>
+                                <strong>Firm workspace</strong>
+                                <small>Practice overview</small>
+                            </span>
+                        </div>
+                        <span class="preview-label">Illustrative preview</span>
+                    </div>
+
+                    <div class="preview-content">
+                        <div class="preview-item preview-hearings">
+                            <span class="preview-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16M8 14h3"/></svg>
+                            </span>
+                            <span class="preview-item-copy">
+                                <small>Upcoming hearings</small>
+                                <strong>Dates from the matter calendar</strong>
+                            </span>
+                            <span class="preview-chevron" aria-hidden="true">›</span>
+                        </div>
+
+                        <div class="preview-item preview-matter">
+                            <span class="preview-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none"><path d="M6 4h12v16H6zM9 8h6M9 12h6M9 16h3"/></svg>
+                            </span>
+                            <span class="preview-item-copy">
+                                <small>Matter status</small>
+                                <strong>Current matter record</strong>
+                            </span>
+                            <span class="status-chip"><i aria-hidden="true"></i>Open</span>
+                        </div>
+
+                        <div class="preview-item preview-invoice">
+                            <span class="preview-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7m-7 4h5"/></svg>
+                            </span>
+                            <span class="preview-item-copy">
+                                <small>Invoice</small>
+                                <strong>Client billing record</strong>
+                            </span>
+                            <span class="preview-trailing-icon" aria-hidden="true">↗</span>
+                        </div>
+
+                        <div class="preview-item preview-documents">
+                            <span class="preview-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none"><path d="M7 3.5h7l4 4v13H7zM14 3.5v5h5M9.5 13h6m-6 3.5h6"/><path d="M4 6v15h11"/></svg>
+                            </span>
+                            <span class="preview-item-copy">
+                                <small>Documents</small>
+                                <strong>Versioned files</strong>
+                            </span>
+                            <span class="preview-trailing-icon" aria-hidden="true">↗</span>
+                        </div>
+                    </div>
+
+                    <div class="preview-card-footer">
+                        <span class="preview-status-dot" aria-hidden="true"></span>
+                        <span>Role-based workspace</span>
+                        <span class="preview-footer-mark" aria-hidden="true">LFMS</span>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <footer class="bottom-strip">
+        <p>Role-based access <span aria-hidden="true">·</span> Firm-scoped data <span aria-hidden="true">·</span> Secure by design</p>
+        <p class="copyright">© LFMS</p>
+    </footer>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="{% static 'js/landing.js' %}?v=landing-9" defer></script>
+{% endblock %}

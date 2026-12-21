@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Matter messages | LFMS{% endblock %}
+{% block body %}
+<main class="mx-auto max-w-5xl p-4 sm:p-6 lg:p-8">
+    <div class="flex items-end justify-between">
+        <div>
+            <p class="text-sm font-semibold uppercase tracking-wide text-gold">Communication</p>
+            <h1 class="mt-1 font-serif text-3xl font-semibold text-navy">Matter messages</h1>
+            <p class="mt-2 text-sm text-slate-600">{% if user.role == "CLIENT" %}Only client-visible messages for your linked matter records appear here.{% else %}Internal and client-visible messages are shown only for matters in your access scope.{% endif %}</p>
+        </div>
+        {% if user.role == "CLIENT" %}<a href="{% url 'portal:home' %}" class="text-sm font-medium text-navy underline">My portal</a>{% endif %}
+    </div>
+    <section class="mt-6 space-y-3">
+        {% for message in messages_list %}
+            <article class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+                <div class="flex flex-wrap justify-between gap-2">
+                    <p class="font-medium text-navy">{{ message.matter.reference_code }} · {{ message.matter.title }}</p>
+                    {% if user.role != "CLIENT" %}<span class="text-xs uppercase tracking-wide text-slate-500">{{ message.get_visibility_display }}</span>{% endif %}
+                </div>
+                <p class="mt-2 whitespace-pre-line text-sm text-slate-700">{{ message.body }}</p>
+                <p class="mt-3 text-xs text-slate-500">{{ message.sender.get_full_name|default:message.sender.username }} · {{ message.created_at|date:"j M Y, H:i" }}</p>
+                {% if message.replies.all %}
+                    <div class="mt-4 ml-3 space-y-3 border-l-2 border-slate-200 pl-4 sm:ml-5">
+                        {% for reply in message.replies.all %}
+                            <div class="rounded-md bg-slate-50 p-3">
+                                <p class="whitespace-pre-line text-sm text-slate-700">{{ reply.body }}</p>
+                                <p class="mt-2 text-xs text-slate-500">{{ reply.sender.get_full_name|default:reply.sender.username }} · {{ reply.created_at|date:"j M Y, H:i" }}</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                {% if message.visibility == "CLIENT_VISIBLE" %}
+                    <details class="reply-disclosure mt-4 border-t border-slate-100 pt-4">
+                        <summary class="reply-disclosure-toggle">Reply</summary>
+                        <form method="post" action="{% url 'portal:message-create' matter_id=message.matter_id %}" class="mt-3">
+                            {% csrf_token %}
+                            <label for="reply-{{ message.pk }}" class="block text-sm font-medium text-slate-700">Reply to this conversation</label>
+                            <textarea id="reply-{{ message.pk }}" name="body" rows="2" required class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"></textarea>
+                            <input type="hidden" name="visibility" value="CLIENT_VISIBLE">
+                            <input type="hidden" name="reply_to" value="{{ message.pk }}">
+                            <button type="submit" class="mt-2 rounded-md bg-navy px-4 py-2 text-sm font-medium text-white">Send reply</button>
+                        </form>
+                    </details>
+                {% endif %}
+            </article>
+        {% empty %}
+            <p class="rounded-lg border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">No messages in your access scope.</p>
+        {% endfor %}
+    </section>
+    {% if is_paginated %}<div class="mt-4 text-sm text-slate-600">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</div>{% endif %}
+</main>
+{% endblock %}

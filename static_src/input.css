@@ -1,0 +1,96 @@
+@import "tailwindcss";
+@source "../templates";
+@source "../apps";
+@source "../static/js";
+@theme { --color-navy:#10284a; --color-gold:#b08d3c; --color-mist:#f3f5f8; }
+@layer base {
+  input:not([type=hidden]), select, textarea {
+    @apply w-full rounded border border-slate-300 bg-white px-3 py-2;
+  }
+  :focus-visible { @apply outline-2 outline-gold; }
+}
+@layer components {
+  .nav-link {
+    @apply flex min-h-10 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-gold;
+    white-space: normal;
+    line-height: 1.25rem;
+  }
+  .nav-link > svg,
+  [data-sidebar-toggle] > svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: 0 0 1.25rem;
+  }
+  .nav-link-active {
+    @apply bg-white/15 text-gold;
+  }
+}
+
+#primary-sidebar {
+  box-sizing: border-box;
+  width: 16rem;
+  transition: transform 300ms ease;
+}
+
+#page-shell {
+  min-width: 0;
+  transition: padding 300ms ease;
+}
+
+.sidebar-toggle {
+  position: relative;
+  z-index: 60;
+  flex: 0 0 auto;
+  touch-action: manipulation;
+}
+
+header {
+  z-index: 50 !important;
+}
+
+main {
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  #primary-sidebar {
+    transform: translateX(-100%);
+  }
+
+  #primary-sidebar[data-open="true"] {
+    transform: translateX(0);
+  }
+
+  #sidebar-overlay[data-visible="true"] {
+    display: block;
+  }
+}
+
+@media (min-width: 768px) {
+  #primary-sidebar {
+    transform: translateX(0);
+  }
+
+  body[data-sidebar-open="false"] #primary-sidebar {
+    transform: translateX(-100%);
+  }
+
+  #page-shell {
+    padding-left: 16rem;
+  }
+
+  body[data-sidebar-open="false"] #page-shell {
+    padding-left: 0;
+  }
+
+  #sidebar-overlay {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #primary-sidebar,
+  #page-shell {
+    transition-duration: 0.01ms;
+  }
+}

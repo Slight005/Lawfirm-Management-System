@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ lead.name }} | Prospective client | LFMS{% endblock %}
+{% block body %}
+<main class="mx-auto max-w-4xl p-4 sm:p-6 lg:p-8">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <a href="{% url 'clients:lead-list' %}" class="text-sm font-medium text-navy hover:underline">Back to prospective clients</a>
+        {% if user.role == "SUPER_ADMIN" or user.role == "MANAGING_PARTNER" or user.role == "SECRETARY" or user.role == "LEGAL_ASSISTANT" %}
+            <a href="{% url 'clients:lead-update' lead.pk %}" class="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-navy hover:bg-white">Edit lead</a>
+        {% endif %}
+    </div>
+    <section class="mt-5 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-sm font-semibold uppercase tracking-wide text-gold">{{ lead.reference_code }} - {{ lead.get_status_display }}</p>
+        <h1 class="mt-1 font-serif text-3xl font-semibold text-navy">{{ lead.name }}</h1>
+        <p class="mt-2 text-sm text-slate-600">{{ lead.get_client_type_display }} - {{ lead.get_source_display }}</p>
+        <dl class="mt-6 grid gap-4 sm:grid-cols-2">
+            <div>
+                <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Phone</dt>
+                <dd class="mt-1 text-sm text-slate-800">{{ lead.phone|default:"Not provided" }}</dd>
+            </div>
+            <div>
+                <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Email</dt>
+                <dd class="mt-1 text-sm text-slate-800">{{ lead.email|default:"Not provided" }}</dd>
+            </div>
+            <div class="sm:col-span-2">
+                <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Enquiry summary</dt>
+                <dd class="mt-1 whitespace-pre-line text-sm text-slate-800">{{ lead.enquiry_summary|default:"No summary provided." }}</dd>
+            </div>
+        </dl>
+        {% if lead.converted_client %}
+            <div class="mt-6 rounded-md bg-green-50 p-4 text-sm text-green-900">
+                Converted to
+                <a href="{% url 'clients:client-detail' lead.converted_client.pk %}" class="font-semibold underline">{{ lead.converted_client.reference_code }} - {{ lead.converted_client.name }}</a>
+                {% if lead.converted_at %}<span> on {{ lead.converted_at|date:"j M Y, H:i" }}</span>{% endif %}
+            </div>
+        {% elif user.role == "SUPER_ADMIN" or user.role == "MANAGING_PARTNER" or user.role == "SECRETARY" or user.role == "LEGAL_ASSISTANT" %}
+            <form method="post" action="{% url 'clients:lead-convert' lead.pk %}" class="mt-6 border-t border-slate-200 pt-5">
+                {% csrf_token %}
+                <button type="submit" class="rounded-md bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">Convert to client</button>
+            </form>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

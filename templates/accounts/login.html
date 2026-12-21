@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Sign in | LFMS{% endblock %}
+{% block meta_description %}Secure sign in to the LFMS law firm management system.{% endblock %}
+{% block body_class %}login-page{% endblock %}
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+{% endblock %}
+
+{% block body %}
+<main class="login-layout">
+    <aside class="brand-panel" aria-label="About LFMS">
+        <a class="brand-wordmark" href="{% url 'login' %}" aria-label="LFMS sign in">
+            <span class="brand-monogram">L</span>
+            <span>LFMS</span>
+        </a>
+        <div class="brand-message">
+            <p class="brand-kicker">Law Firm Management</p>
+            <h1>Clarity for your practice.</h1>
+            <p class="brand-tagline">Manage cases, clients and billing in one secure place.</p>
+        </div>
+        <div class="justice-mark" aria-hidden="true">
+            <svg viewBox="0 0 220 220" fill="none">
+                <circle cx="110" cy="110" r="96" stroke="currentColor" stroke-opacity=".15"/>
+                <circle cx="110" cy="110" r="76" stroke="currentColor" stroke-opacity=".12"/>
+                <path d="M110 44v113m-35 15h70M91 172h38M84 62h52M110 48l-42 14m42-14 42 14M68 62 47 108m21-46 21 46m63-46-21 46m21-46 21 46M47 108c0 12 9 21 21 21s21-9 21-21H47Zm84 0c0 12 9 21 21 21s21-9 21-21h-42Z" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+        <p class="brand-assurance">A considered workspace for the work that matters.</p>
+    </aside>
+
+    <section class="login-panel" aria-labelledby="login-title">
+        <div class="login-card">
+            <p class="login-kicker">Welcome back</p>
+            <h2 id="login-title">Sign in to LFMS</h2>
+            <p class="login-intro">Enter your account details to continue to your workspace.</p>
+
+            <form method="post" class="login-form">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="login-alert" role="alert" aria-live="assertive">
+                        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                            <path d="M10 6v4m0 3h.01M8.27 3.9 1.8 15.1A1.7 1.7 0 0 0 3.27 17.7h13.46a1.7 1.7 0 0 0 1.47-2.6L11.73 3.9a2 2 0 0 0-3.46 0Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <div>
+                            <p class="alert-heading">We couldn't sign you in</p>
+                            {% for error in form.non_field_errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                <div class="form-field">
+                    <label for="{{ form.username.id_for_label }}">Email or username</label>
+                    <div class="input-wrap">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M20 21a8 8 0 0 0-16 0m8-10a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        {{ form.username }}
+                    </div>
+                    {% if form.username.errors %}
+                        <ul class="field-errors" id="username-errors">
+                            {% for error in form.username.errors %}<li>{{ error }}</li>{% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+
+                <div class="form-field">
+                    <label for="{{ form.password.id_for_label }}">Password</label>
+                    <div class="input-wrap">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/>
+                            <path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                        </svg>
+                        {{ form.password }}
+                        <button class="password-toggle" type="button" aria-label="Show password" aria-controls="{{ form.password.id_for_label }}" aria-pressed="false" data-password-toggle>
+                            Show
+                        </button>
+                    </div>
+                    {% if form.password.errors %}
+                        <ul class="field-errors" id="password-errors">
+                            {% for error in form.password.errors %}<li>{{ error }}</li>{% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+
+                <div class="form-options">
+                    <label class="remember-option" for="remember-me">
+                        <input id="remember-me" name="remember_me" type="checkbox">
+                        <span>Remember me</span>
+                    </label>
+                    <span class="forgot-placeholder" aria-disabled="true" title="Ask your firm administrator to reset your password">
+                        Forgot password?
+                    </span>
+                </div>
+
+                <input type="hidden" name="next" value="{{ next }}">
+
+                <button class="submit-button" type="submit" data-submit-button>
+                    <span data-submit-label>Sign in</span>
+                    <span class="submit-spinner" aria-hidden="true" data-submit-spinner hidden></span>
+                </button>
+            </form>
+
+            <footer class="login-footer">
+                <span>© LFMS. All rights reserved.</span>
+                <span class="secure-note">
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M10 2.5 3.5 5v4.2c0 4 2.7 6.7 6.5 8.3 3.8-1.6 6.5-4.3 6.5-8.3V5L10 2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                        <path d="m7.5 9.8 1.7 1.7 3.5-3.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Secure login
+                </span>
+            </footer>
+        </div>
+    </section>
+</main>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    (() => {
+        const passwordToggle = document.querySelector("[data-password-toggle]");
+        const passwordInput = passwordToggle
+            ? document.getElementById(passwordToggle.getAttribute("aria-controls"))
+            : null;
+
+        if (passwordToggle && passwordInput) {
+            passwordToggle.addEventListener("click", () => {
+                const isVisible = passwordInput.type === "text";
+                passwordInput.type = isVisible ? "password" : "text";
+                passwordToggle.textContent = isVisible ? "Show" : "Hide";
+                passwordToggle.setAttribute("aria-pressed", String(!isVisible));
+                passwordToggle.setAttribute("aria-label", isVisible ? "Show password" : "Hide password");
+            });
+        }
+
+        document.querySelectorAll(".field-errors").forEach((errors) => {
+            const input = errors.parentElement.querySelector("input");
+            if (input) {
+                input.setAttribute("aria-invalid", "true");
+                input.setAttribute("aria-describedby", errors.id);
+            }
+        });
+
+        const loginForm = document.querySelector(".login-form");
+        const submitButton = document.querySelector("[data-submit-button]");
+        const submitLabel = document.querySelector("[data-submit-label]");
+        const spinner = document.querySelector("[data-submit-spinner]");
+
+        if (loginForm && submitButton && submitLabel && spinner) {
+            loginForm.addEventListener("submit", () => {
+                submitButton.disabled = true;
+                submitButton.setAttribute("aria-busy", "true");
+                submitLabel.textContent = "Signing in…";
+                spinner.hidden = false;
+            });
+        }
+    })();
+</script>
+{% endblock %}

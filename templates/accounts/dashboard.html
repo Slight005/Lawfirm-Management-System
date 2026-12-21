@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ dashboard_title }} | LFMS{% endblock %}
+{% block body %}
+<main class="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
+    <div class="mb-6">
+        <p class="text-sm font-semibold uppercase tracking-wide text-gold">{{ user.get_role_display }}</p>
+        <h1 class="mt-1 font-serif text-3xl font-semibold text-navy">{{ dashboard_title }}</h1>
+        <p class="mt-2 max-w-2xl text-sm text-slate-600">{{ dashboard_intro }}</p>
+    </div>
+    {% if client_count is not None or lead_count is not None %}
+        <section class="dashboard-kpi-grid mb-6" aria-label="Client overview">
+            {% if client_count is not None %}
+                <a href="{% url 'clients:client-list' %}" class="dashboard-kpi">
+                    <span class="dashboard-kpi-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3.5"/><path d="M3.5 20v-1.5a5.5 5.5 0 0 1 11 0V20m2-11h5m-2.5-2.5v5"/></svg>
+                    </span>
+                    <span class="dashboard-kpi-label">Clients</span>
+                    {% if client_count %}
+                        <strong class="dashboard-kpi-count">{{ client_count }}</strong>
+                    {% else %}
+                        <span class="dashboard-kpi-empty">No records yet</span>
+                    {% endif %}
+                    <span class="dashboard-kpi-link">View all <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                </a>
+            {% endif %}
+            {% if lead_count is not None %}
+                <a href="{% url 'clients:lead-list' %}" class="dashboard-kpi">
+                    <span class="dashboard-kpi-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.7A4 4 0 0 1 19 10c0 5.7-7 10-7 10Z"/><path d="M12 8v5m-2.5-2.5h5"/></svg>
+                    </span>
+                    <span class="dashboard-kpi-label">Prospective clients</span>
+                    {% if lead_count %}
+                        <strong class="dashboard-kpi-count">{{ lead_count }}</strong>
+                    {% else %}
+                        <span class="dashboard-kpi-empty">No records yet</span>
+                    {% endif %}
+                    <span class="dashboard-kpi-link">View all <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                </a>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    <section class="dashboard-account-card rounded-lg border border-slate-200 bg-white p-5 shadow-sm" aria-labelledby="account-summary-title">
+        <h2 id="account-summary-title" class="font-serif text-lg font-semibold text-navy">Account</h2>
+        <dl class="dashboard-account-grid mt-4 grid gap-4">
+            <div>
+                <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Name</dt>
+                <dd class="mt-1 text-sm text-slate-800">{{ user.get_full_name|default:user.username }}</dd>
+            </div>
+            <div>
+                <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Email</dt>
+                <dd class="mt-1 text-sm text-slate-800">{{ user.email|default:"Not provided" }}</dd>
+            </div>
+            <div>
+                <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Firm</dt>
+                <dd class="mt-1 text-sm text-slate-800 {% if not user.firm %}dashboard-muted-value{% endif %}">{{ user.firm.name|default:"No firm assigned" }}</dd>
+            </div>
+            {% if user.firm %}
+                <div>
+                    <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Local settings</dt>
+                    <dd class="mt-1 text-sm text-slate-800">{{ user.firm.currency }} - {{ user.firm.timezone }}</dd>
+                </div>
+            {% endif %}
+        </dl>
+    </section>
+</main>
+{% endblock %}

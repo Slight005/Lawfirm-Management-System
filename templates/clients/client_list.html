@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{% if billing_view_only %}Client billing{% else %}Clients{% endif %} | LFMS{% endblock %}
+{% block body %}
+<main class="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <p class="text-sm font-semibold uppercase tracking-wide text-gold">Clients</p>
+            <h1 class="mt-1 font-serif text-3xl font-semibold text-navy">{% if billing_view_only %}Client billing{% else %}Client directory{% endif %}</h1>
+            <p class="mt-2 text-sm text-slate-600">{% if billing_view_only %}Client contact details for billing purposes.{% else %}Search and manage client records within your access scope.{% endif %}</p>
+        </div>
+        {% if not billing_view_only %}
+            {% if user.role == "ADVOCATE" %}
+                <a href="{% url 'clients:client-intake' %}" class="inline-flex justify-center rounded-md bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-gold">Add client</a>
+            {% else %}
+                <a href="{% url 'clients:client-create' %}" class="inline-flex justify-center rounded-md bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-gold">Add client</a>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <form method="get" action="{% url 'clients:client-list' %}" class="mt-6 grid gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-[1fr_12rem_auto]">
+        <div>
+            <label class="sr-only" for="client-search">Search clients</label>
+            <input id="client-search" type="search" name="q" value="{{ search_query }}" placeholder="Search reference, name or contact" class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm">
+        </div>
+        <div>
+            <label class="sr-only" for="client-type">Client type</label>
+            <select id="client-type" name="type" class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm">
+                <option value="">All client types</option>
+                {% for value, label in client_types %}
+                    <option value="{{ value }}" {% if client_type_filter == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-navy hover:bg-slate-50">Filter</button>
+    </form>
+
+    <div class="mt-6 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+        {% if clients %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+                    <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                        <tr>
+                            <th scope="col" class="px-4 py-3 font-semibold">Reference</th>
+                            <th scope="col" class="px-4 py-3 font-semibold">Client</th>
+                            <th scope="col" class="px-4 py-3 font-semibold">Type</th>
+                            <th scope="col" class="px-4 py-3 font-semibold">Phone</th>
+                            <th scope="col" class="px-4 py-3 font-semibold">Email</th>
+                            {% if user.role == "SUPER_ADMIN" %}<th scope="col" class="px-4 py-3 font-semibold">Firm</th>{% endif %}
+                            <th scope="col" class="px-4 py-3 font-semibold">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for client in clients %}
+                            <tr class="hover:bg-slate-50">
+                                <td class="whitespace-nowrap px-4 py-3 font-medium text-navy">
+                                    <a class="hover:underline" href="{% url 'clients:client-detail' client.pk %}">{{ client.reference_code }}</a>
+                                </td>
+                                <td class="whitespace-nowrap px-4 py-3 text-slate-800">{{ client.name }}</td>
+                                <td class="whitespace-nowrap px-4 py-3 text-slate-600">{{ client.get_client_type_display }}</td>
+                                <td class="whitespace-nowrap px-4 py-3 text-slate-600">{{ client.phone|default:"-" }}</td>
+                                <td class="whitespace-nowrap px-4 py-3 text-slate-600">{{ client.email|default:"-" }}</td>
+                                {% if user.role == "SUPER_ADMIN" %}<td class="whitespace-nowrap px-4 py-3 text-slate-600">{{ client.firm.name }}</td>{% endif %}
+                                <td class="whitespace-nowrap px-4 py-3"><a href="{% url 'clients:client-detail' client.pk %}" class="font-medium text-navy underline">View more</a></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if is_paginated %}
+                <nav class="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-sm" aria-label="Client pages">
+                    <span class="text-slate-600">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                    <div class="flex gap-2">
+                        {% if page_obj.has_previous %}
+                            <a class="rounded border border-slate-300 px-3 py-1.5 text-navy hover:bg-slate-50" href="?q={{ search_query|urlencode }}&amp;type={{ client_type_filter|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>
+                        {% endif %}
+                        {% if page_obj.has_next %}
+                            <a class="rounded border border-slate-300 px-3 py-1.5 text-navy hover:bg-slate-50" href="?q={{ search_query|urlencode }}&amp;type={{ client_type_filter|urlencode }}&amp;page={{ page_obj.next_page_number }}">Next</a>
+                        {% endif %}
+                    </div>
+                </nav>
+            {% endif %}
+        {% else %}
+            <p class="px-4 py-10 text-center text-sm text-slate-600">No clients match these filters.</p>
+        {% endif %}
+    </div>
+</main>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Delete hearing | Schedule | LFMS{% endblock %}
+{% block body %}
+<main class="mx-auto max-w-2xl p-4 sm:p-6 lg:p-8">
+    <a href="{% url 'scheduling:list' item_type='HEARING' %}" class="text-sm font-medium text-navy hover:text-gold">← Back to hearings</a>
+    <section class="mt-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8" aria-labelledby="delete-hearing-title">
+        <p class="text-sm font-semibold uppercase tracking-wide text-gold">Schedule</p>
+        <h1 id="delete-hearing-title" class="mt-1 font-serif text-3xl font-semibold text-navy">Delete hearing</h1>
+        <p class="mt-4 text-sm leading-6 text-slate-600">Delete <span class="font-semibold text-navy">{{ item.title }}</span>? This action cannot be undone.</p>
+        <form method="post" action="{% url 'scheduling:hearing-delete' item.pk %}" class="mt-7 flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end">
+            {% csrf_token %}
+            <a href="{% url 'scheduling:list' item_type='HEARING' %}" class="rounded-md border border-slate-300 px-4 py-2.5 text-center text-sm font-medium text-slate-700 hover:bg-slate-50">Keep hearing</a>
+            <button type="submit" class="rounded-md bg-red-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-gold">Delete hearing</button>
+        </form>
+    </section>
+</main>
+{% endblock %}

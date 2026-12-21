@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Add staff member | LFMS{% endblock %}
+{% block body %}
+<main class="mx-auto max-w-3xl p-4 sm:p-6 lg:p-8">
+    <a href="{% url 'staff-list' %}" class="text-sm font-medium text-navy hover:text-gold">← Back to staff directory</a>
+    <div class="mt-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+        <p class="text-sm font-semibold uppercase tracking-wide text-gold">People</p>
+        <h1 class="mt-1 font-serif text-3xl font-semibold text-navy">Add a staff member</h1>
+        <p class="mt-3 text-sm leading-6 text-slate-600">Create an account for a lawyer or colleague. The account starts without a password; after creation, share its one-time setup link through a trusted channel.</p>
+        <form method="post" class="mt-7 space-y-5">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="grid gap-5 sm:grid-cols-2">
+                {% for field in form %}
+                    <div class="{% if field.name == 'firm' %}sm:col-span-2{% endif %}">
+                        <label for="{{ field.id_for_label }}" class="mb-1.5 block text-sm font-medium text-slate-700">{{ field.label }}</label>
+                        {% if field.name == "firm" %}
+                            <input type="text" name="{{ field.html_name }}" id="{{ field.id_for_label }}" list="firm-options" value="{{ field.value|default:'' }}" maxlength="200" required>
+                        {% else %}
+                            {{ field }}
+                        {% endif %}
+                        {% if field.help_text %}<p class="mt-1 text-xs text-slate-500">{{ field.help_text }}</p>{% endif %}
+                        {% for error in field.errors %}<p class="mt-1 text-sm text-red-700" role="alert">{{ error }}</p>{% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+            <datalist id="firm-options">
+                {% for firm in firms %}<option value="{{ firm.name }}">{% endfor %}
+            </datalist>
+            {% if user.role == "MANAGING_PARTNER" %}
+                <p class="rounded-md bg-mist px-4 py-3 text-sm text-slate-600">This account will be assigned to your firm: <span class="font-semibold text-navy">{{ user.firm.name }}</span></p>
+            {% endif %}
+            <div class="flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end">
+                <a href="{% url 'staff-list' %}" class="rounded-md border border-slate-300 px-4 py-2.5 text-center text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</a>
+                <button type="submit" class="rounded-md bg-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#19385f] focus-visible:outline-2 focus-visible:outline-gold">Create staff account</button>
+            </div>
+        </form>
+    </div>
+</main>
+{% endblock %}

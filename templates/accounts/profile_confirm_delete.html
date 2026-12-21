@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Deactivate staff profile | LFMS{% endblock %}
+{% block body %}
+<main class="mx-auto max-w-2xl p-4 sm:p-6 lg:p-8">
+    <a href="{% url 'staff-list' %}" class="text-sm font-medium text-navy hover:text-gold">← Back to profiles</a>
+    <section class="mt-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8" aria-labelledby="deactivate-title">
+        <p class="text-sm font-semibold uppercase tracking-wide text-gold">People</p>
+        <h1 id="deactivate-title" class="mt-1 font-serif text-3xl font-semibold text-navy">Deactivate profile</h1>
+        <p class="mt-4 text-sm leading-6 text-slate-600">Deactivate <span class="font-semibold text-navy">{{ staff.get_full_name|default:staff.username }}</span>? They will no longer be able to sign in, and their records will remain available for audit history. You can reactivate this account by editing the profile.</p>
+        <form method="post" class="mt-7 flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end">
+            {% csrf_token %}
+            <a href="{% url 'staff-list' %}" class="rounded-md border border-slate-300 px-4 py-2.5 text-center text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</a>
+            <button type="submit" class="rounded-md bg-red-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-gold">Deactivate profile</button>
+        </form>
+    </section>
+</main>
+{% endblock %}
